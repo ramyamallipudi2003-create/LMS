@@ -1,0 +1,999 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show m-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<nav class="navbar navbar-expand-lg bg-white border-bottom border-2 border-primary">
+    <div class="container-fluid px-4">
+        <span class="navbar-brand fw-bold text-primary">LMS - COURSES LIST</span>
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+                <li class="nav-item"><span class="nav-link text-dark">DASHBOARD</span></li>
+                <li class="nav-item"><span class="nav-link fw-bold text-primary">COURSES</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ENROLLMENTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">STUDENTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">REPORTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ADMIN</span></li>
+<!--                <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'login' %}" class="btn btn-primary">Login</a></span></li>-->
+<!--                <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'register' %}" class="btn btn-danger">Register</a></span></li>-->
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <div class="col-md-1 p-0 border-end border-primary">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item">Main Menu</div>
+                <div class="list-group-item">Dashboard</div>
+                <div class="list-group-item text-primary fw-bold bg-light">COURSES</div>
+                <div class="list-group-item">Enrollments</div>
+                <div class="list-group-item">Students</div>
+                <div class="list-group-item">Reports</div>
+                <div class="list-group-item">Settings</div>
+            </div>
+        </div>
+
+
+        <div class="col-md-10 p-4">
+            <h2 class="border-bottom pb-2 mb-4 text-primary border-primary">COURSES LIST</h2>
+
+
+            <div class="d-flex gap-2 mb-4">
+                <form class="d-flex" role="search" method="get" action="{% url 'search' %}" style="width:90%;">
+        <input class="form-control me-2" name="query" type="search" placeholder="Search" aria-label="Search"/>
+        <button class="btn btn-outline-success btn-primary text-white" type="submit">Search</button>
+      </form>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+                    <i class="bi bi-plus-lg"></i> ADD COURSE
+                </button>
+            </div>
+
+
+            <form id="searchForm" method="get" class="d-none">
+                <input type="hidden" name="search" id="searchField">
+            </form>
+
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>COURSE CODE</th>
+                            <th>TITLE</th>
+                            <th>CATEGORY</th>
+                            <th>TYPE</th>
+                            <th>LEVEL</th>
+                            <th>DURATION</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td>{{course.course_code}}</td>
+                            <td>{% if course.category_course_title %}{{ course.category_course_title.course_title }}{% endif %}</td>
+                            <td>{{course.category_course}}</td>
+                            <td>{{course.get_course_type_display}}</td>
+                            <td>{{course.get_course_level_display}}</td>
+                            <td>{{course.course_duration}}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#courseDetailsModal{{course.id}}">
+                                        VIEW
+                                    </button>
+
+
+                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{course.id}}">
+                                        EDIT
+                                    </button>
+
+                                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{course.id}}">
+                                        DELETE
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-primary">Showing 1 to {{ courses.count }} of {{ courses.count }} entries</span>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item">
+                            <a class="page-link" href="#" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-primary">Rows per page:</span>
+                    <select class="form-select form-select-sm w-auto">
+                        <option>10</option>
+                        <option>25</option>
+                        <option>50</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addCourseModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">ADD COURSE</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'add_Course' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <h5 class="text-primary border-bottom pb-2">Basic Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Course Code *</label>
+                            <input type="text" class="form-control" name="course_code" required>
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <label class="form-label fw-bold text-primary">Course Title *</label>
+<!--                            <input type="text" class="form-control" name="course_title" required>-->
+                                <select name="category_course_title" id="add_category1" class="form-control" onchange="filterSubCategories1(this.value, 'add_sub_category_price1')">
+                                    <option value="">Select Course Title</option>
+                                    {% for title in categories_title %}
+                                    <option value="{{ title.id }}">{{ title.course_title}}</option>
+                                    {% endfor %}
+                                </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Short Description *</label>
+                        <textarea class="form-control" name="course_short_description" rows="2" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Detailed Description</label>
+                        <textarea class="form-control" name="course_detailed_description" rows="4"></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category *</label>
+<!--                            <input type="text" class="form-control" name="course_category" required>-->
+                            <select name="category_course" id="add_category_course" class="form-control" onchange="filterSubCategories(this.value, 'add_sub_category')">
+                                <option value="">Select Category</option>
+                                {% for cat in categories_courses %}
+                                <option value="{{ cat.id }}">{{ cat.course_category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category</label>
+<!--                            <input type="text" class="form-control" name="course_sub_category">-->
+                            <select name="sub_category_course" id="add_sub_category" class="form-control">
+                                <option value="">Select Sub Category</option>
+                                {% for sub in sub_categories_courses %}
+                                <option value="{{ sub.id }}" data-category="{{ sub.category_course.id }}">{{ sub.course_sub_category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Type *</label>
+                            <select class="form-select" name="course_type" required>
+                                <option value="">Select Type</option>
+                                <option value="academic">Academic</option>
+                                <option value="professional">Professional</option>
+                                <option value="certification">Certification</option>
+                                <option value="skill">Skill</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Level *</label>
+                            <select class="form-select" name="course_level" required>
+                                <option value="">Select Level</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Duration *</label>
+                            <input type="text" class="form-control" name="course_duration" placeholder="e.g., 6 weeks, 3 months" required>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Module & Lesson Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Number of Modules</label>
+                            <input type="number" class="form-control" name="number_of_modules">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Number of Lessons</label>
+                            <input type="number" class="form-control" name="number_of_lessons">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Module Title</label>
+                            <input type="text" class="form-control" name="module_title">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Lesson Title</label>
+                            <input type="text" class="form-control" name="lesson_title">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Content Type *</label>
+                            <select class="form-select" name="content_type" required>
+                                <option value="">Select Content Type</option>
+                                <option value="video">Video</option>
+                                <option value="pdf">PDF</option>
+                                <option value="ppt">PPT</option>
+                                <option value="audio">Audio</option>
+                                <option value="scorm">SCORM</option>
+                                <option value="live session">Live Session</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Preview Enabled</label>
+                            <select class="form-select" name="preview_enabled">
+                                <option value="False">No</option>
+                                <option value="True">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Content URL</label>
+                        <input type="url" class="form-control" name="content_url" placeholder="https://example.com/content">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Content File</label>
+                        <input type="file" class="form-control" name="content_upload" accept="image/*">
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Enrollment Settings</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment Type *</label>
+                            <select class="form-select" name="enrollment_type" required>
+                                <option value="">Select Type</option>
+                                <option value="free">Free</option>
+                                <option value="paid">Paid</option>
+                                <option value="restricted">Restricted</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Access Duration *</label>
+                            <select class="form-select" name="access_duration" required>
+                                <option value="">Select Duration</option>
+                                <option value="lifetime">Lifetime</option>
+                                <option value="fixed">Fixed Period</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment Start Date</label>
+                            <input type="date" class="form-control" name="enrollment_start_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment End Date</label>
+                            <input type="date" class="form-control" name="enrollment_end_date">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Maximum Enrollments</label>
+                            <input type="number" class="form-control" name="maximum_enrollments">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Prerequisite Courses</label>
+                            <input type="text" class="form-control" name="prerequisite_courses" placeholder="Comma separated course codes">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">User Roles Allowed *</label>
+                        <select class="form-select" name="user_roles_allowed" required>
+                            <option value="">Select Role</option>
+                            <option value="student">Student</option>
+                            <option value="employee">Employee</option>
+                            <option value="partner">Partner</option>
+                        </select>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Pricing</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Price</label>
+<!--                            <input type="number" step="0.01" class="form-control" name="course_price">-->
+<!--                            <select name="sub_category_price" id="edit_sub_category_price1_{{course.id}}" class="form-control">-->
+                            <select name="sub_category_price" id="add_sub_category_price1" class="form-control">
+                                <option value="">Select Course Price</option>
+
+                                {% for price in sub_categories_prices %}
+                                <option value="{{ price.id }}" data-category="{{ price.category_title.id }}">
+<!--                                    ₹ {{ price.course_price }}-->
+                                    {{ price.category_title.course_title }} - ₹{{ price.course_price }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Discount Type</label>
+                            <select class="form-select" name="discount_type">
+                                <option value="">None</option>
+                                <option value="flat">Flat</option>
+                                <option value="percentage">Percentage</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Discount Value</label>
+                            <input type="number" step="0.01" class="form-control" name="discount_value">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Tax Applicable</label>
+                        <select class="form-select" name="tax_applicable">
+                            <option value="False">No</option>
+                            <option value="True">Yes</option>
+                        </select>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Certification</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Certificate Available</label>
+                            <select class="form-select" name="certificate_available">
+                                <option value="False">No</option>
+                                <option value="True">Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Min Completion %</label>
+                            <input type="number" step="0.01" class="form-control" name="minimum_completion_percentage">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Certificate Template</label>
+                        <input type="file" class="form-control" name="certificate_template" accept="image/*">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Course Image</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                    </div>
+
+                    <div class="text-center border-top pt-3 mt-3">
+                        <button type="submit" class="btn btn-success px-4">ADD COURSE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Modals for each course -->
+{% for course in courses %}
+<!-- COURSE DETAILS MODAL {{course.id}} - Using courseDetails.html structure -->
+<div class="modal fade" id="courseDetailsModal{{course.id}}" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">COURSE INFORMATION</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div style="max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+
+                    <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; text-align: center; padding: 16px; font-size: 22px; font-weight: bold;">
+                        Course Basic Information
+                    </div>
+
+                    <!-- Course ID & Code -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden; display: flex;">
+                        <div style="background: #fff; padding: 12px; flex: 1; color: #000;"><strong style="color:blue;">Course ID:</strong> {{ course.id }}</div>
+                        <div style="width: 1px; background: #cfd9e8;"></div>
+                        <div style="background: #fff; padding: 12px; flex: 1; color: #000;"><strong style="color:blue;">Course Code:</strong> {{ course.course_code }}</div>
+                    </div>
+
+                    <!-- Title & Short Description -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden;">
+                        <div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Course Title:</strong> {{ course.category_course_title.course_title }}</div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="background: #fff; padding: 12px; color: #000;">
+                            <strong style="color:blue;">Course Short Description:</strong>
+                            {{ course.course_short_description }}
+                        </div>
+                    </div>
+
+                    <!-- Detailed Description -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden; display: flex;">
+                        <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">
+                            Course Detailed Description
+                        </div>
+                        <div style="background: #fff; padding: 12px; flex: 1; color: #000;">
+                            {{ course.course_detailed_description|default:"No detailed description available" }}
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden;">
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Course Category</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.category_course }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Course Sub-Category</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.sub_category_course|default:"-" }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Course Type</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.get_course_type_display }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Course Level</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.get_course_level_display }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Module Summary -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden;">
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Module Title:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.module_title|default:"-" }}</div>
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Lesson Title:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.lesson_title|default:"-" }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Number of Modules:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.number_of_modules|default:"Not specified" }}</div>
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Number of Lessons:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.number_of_lessons|default:"Not specified" }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Module Content -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden;">
+                        <div style="display: flex;">
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Module Title:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.module_title|default:"-" }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="color: blue; padding: 12px; min-width: 230px; font-weight: bold;">Content Type:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000; margin-left: -110px;">{{ course.content_type|default:"-" }}</div>
+                        </div>
+                        <div style="height: 1px; background: #cfd9e8;"></div>
+                        <div style="display: flex;">
+                            <div style="color: blue; padding: 12px; min-width: 230px; font-weight: bold;">Content URL:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.content_url|default:"No content URL" }}</div>
+                            <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Content Upload:</div>
+                            <div style="background: #fff; padding: 12px; flex: 1; color: #000;">{{ course.content_upload|default:"No content uploaded" }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Enrollment & Pricing Grid -->
+                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr;">
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Preview Enabled:</strong> {{ course.preview_enabled|yesno:"Yes,No" }}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Enrollment Type:</strong> {{ course.enrollment_type|default:"-" }}</div></div>
+
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Enrollment Start Date:</strong> {{ course.enrollment_start_date|date:"Y-m-d"|default:"Not set" }}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Enrollment End Date:</strong> {{ course.enrollment_end_date|date:"Y-m-d"|default:"Not set" }}</div></div>
+
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Maximum Enrollments:</strong> {{ course.maximum_enrollments|default:"Unlimited" }}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Access Duration:</strong> {{ course.access_duration|default:"-" }}</div></div>
+
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Prerequisite Courses:</strong> {{ course.prerequisite_courses|default:"None" }}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">User Roles Allowed:</strong> {{ course.user_roles_allowed|default:"-" }}</div></div>
+
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Course Price:</strong> {% if course.sub_category_price.course_price %}₹{{ course.sub_category_price.course_price }}{% else %}Free{% endif %}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Discount Type:</strong> {{ course.discount_type|default:"No discount" }}</div></div>
+
+                        <div style="border-bottom: 1px solid #e1e8f0;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Discount Value:</strong> {{ course.discount_value|default:"0" }}</div></div>
+                        <div style="border-bottom: 1px solid #e1e8f0; border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Tax Applicable:</strong> {{ course.tax_applicable|yesno:"Yes,No" }}</div></div>
+
+                        <div><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Certificate Available:</strong> {{ course.certificate_available|yesno:"Yes,No" }}</div></div>
+                        <div style="border-left: 1px solid #cfd9e8;"><div style="background: #fff; padding: 12px; color: #000;"><strong style="color:blue;">Min Completion %:</strong> {{ course.minimum_completion_percentage|default:"Not specified" }}%</div></div>
+                    </div>
+
+                    <!-- Course Image -->
+{#                    {% if course.image %}#}
+{#                    <div style="border: 1px solid #d9e2ef; margin: 14px; border-radius: 4px; overflow: hidden; display: flex;">#}
+{#                        <div style="background: linear-gradient(to right, #0a5aa3, #0d6efd); color: #fff; padding: 12px; min-width: 230px; font-weight: bold;">Course Image:</div>#}
+{#                        <div style="background: #fff; padding: 12px; flex: 1; color: #000;">#}
+{#                            <img src="{{ course.image.url }}" style="max-width: 300px; max-height: 300px;" class="img-thumbnail">#}
+{#                        </div>#}
+{#                    </div>#}
+{#                    {% endif %}#}
+                </div>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL {{course.id}} (unchanged) -->
+<div class="modal fade" id="editModal{{course.id}}" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">EDIT COURSE</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="/edit_Course/{{course.id}}/" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="course_id" value="{{course.id}}">
+
+                    <h5 class="text-primary border-bottom pb-2">Basic Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Course Code *</label>
+                            <input type="text" class="form-control" name="course_code" value="{{course.course_code}}" required>
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <label class="form-label fw-bold text-primary">Course Title *</label>
+<!--                            <input type="text" class="form-control" name="course_title" value="{{course.course_title}}" required>-->
+                            <select name="category_course_title" id="edit_category1_{{course.id}}" class="form-control" onchange="filterSubCategories1(this.value, 'edit_sub_category_price1_{{course.id}}')">
+                                <option value="">Select Course Title</option>
+                                {% for cat in categories_title %}
+                                <option value="{{ cat.id }}"
+                                {% if course.category_course_title and course.category_course_title.id == cat.id %}selected{% endif %}>
+                                    {{ cat.course_title }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Short Description *</label>
+                        <textarea class="form-control" name="course_short_description" rows="2" required>{{course.course_short_description}}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Detailed Description</label>
+                        <textarea class="form-control" name="course_detailed_description" rows="4">{{course.course_detailed_description}}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category *</label>
+<!--                            <input type="text" class="form-control" name="course_category" value="{{course.course_category}}" required>-->
+                            <select name="category_course" id="edit_category_course_{{course.id}}" class="form-control" onchange="filterSubCategories(this.value, 'edit_sub_category_course_{{course.id}}')">
+                                <option value="">Select Course Category</option>
+                                {% for cat in categories_courses %}
+                                <option value="{{ cat.id }}"
+                                {% if course.category_course.id == cat.id %}selected{% endif %}>
+                                    {{ cat.course_category }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category</label>
+<!--                            <input type="text" class="form-control" name="course_sub_category" value="{{course.course_sub_category}}">-->
+                            <select name="sub_category_course" id="edit_sub_category_course_{{course.id}}" class="form-control">
+                                <option value="">Select Course Sub Category</option>
+                                {% for sub in sub_categories_courses %}
+                                <option value="{{ sub.id }}" data-category="{{ sub.category_course.id }}"
+                                {% if course.sub_category_course.id == sub.id %}selected{% endif %}>
+                                    {{ sub.course_sub_category }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Type *</label>
+                            <select class="form-select" name="course_type" required>
+                                <option value="">Select Type</option>
+                                <option value="academic" {% if course.course_type == 'academic' %}selected{% endif %}>Academic</option>
+                                <option value="professional" {% if course.course_type == 'professional' %}selected{% endif %}>Professional</option>
+                                <option value="certification" {% if course.course_type == 'certification' %}selected{% endif %}>Certification</option>
+                                <option value="skill" {% if course.course_type == 'skill' %}selected{% endif %}>Skill</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Level *</label>
+                            <select class="form-select" name="course_level" required>
+                                <option value="">Select Level</option>
+                                <option value="beginner" {% if course.course_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                                <option value="intermediate" {% if course.course_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                <option value="advanced" {% if course.course_level == 'advanced' %}selected{% endif %}>Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Duration *</label>
+                            <input type="text" class="form-control" name="course_duration" value="{{course.course_duration}}" placeholder="e.g., 6 weeks, 3 months" required>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Module & Lesson Information</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Number of Modules</label>
+                            <input type="number" class="form-control" name="number_of_modules" value="{{course.number_of_modules}}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Number of Lessons</label>
+                            <input type="number" class="form-control" name="number_of_lessons" value="{{course.number_of_lessons}}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Module Title</label>
+                            <input type="text" class="form-control" name="module_title" value="{{course.module_title}}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Lesson Title</label>
+                            <input type="text" class="form-control" name="lesson_title" value="{{course.lesson_title}}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Content Type *</label>
+                            <select class="form-select" name="content_type" required>
+                                <option value="">Select Content Type</option>
+                                <option value="video" {% if course.content_type == 'video' %}selected{% endif %}>Video</option>
+                                <option value="pdf" {% if course.content_type == 'pdf' %}selected{% endif %}>PDF</option>
+                                <option value="ppt" {% if course.content_type == 'ppt' %}selected{% endif %}>PPT</option>
+                                <option value="audio" {% if course.content_type == 'audio' %}selected{% endif %}>Audio</option>
+                                <option value="scorm" {% if course.content_type == 'scorm' %}selected{% endif %}>SCORM</option>
+                                <option value="live session" {% if course.content_type == 'live session' %}selected{% endif %}>Live Session</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Preview Enabled</label>
+                            <select class="form-select" name="preview_enabled">
+                                <option value="False" {% if not course.preview_enabled %}selected{% endif %}>No</option>
+                                <option value="True" {% if course.preview_enabled %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Content URL</label>
+                        <input type="url" class="form-control" name="content_url" value="{{course.content_url}}" placeholder="https://example.com/content">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Content File</label>
+                        <input type="file" class="form-control" name="content_upload" accept="image/*">
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Enrollment Settings</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment Type *</label>
+                            <select class="form-select" name="enrollment_type" required>
+                                <option value="">Select Type</option>
+                                <option value="free" {% if course.enrollment_type == 'free' %}selected{% endif %}>Free</option>
+                                <option value="paid" {% if course.enrollment_type == 'paid' %}selected{% endif %}>Paid</option>
+                                <option value="restricted" {% if course.enrollment_type == 'restricted' %}selected{% endif %}>Restricted</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Access Duration *</label>
+                            <select class="form-select" name="access_duration" required>
+                                <option value="">Select Duration</option>
+                                <option value="lifetime" {% if course.access_duration == 'lifetime' %}selected{% endif %}>Lifetime</option>
+                                <option value="fixed" {% if course.access_duration == 'fixed' %}selected{% endif %}>Fixed Period</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment Start Date</label>
+                            <input type="date" class="form-control" name="enrollment_start_date" value="{{course.enrollment_start_date|date:'Y-m-d'}}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Enrollment End Date</label>
+                            <input type="date" class="form-control" name="enrollment_end_date" value="{{course.enrollment_end_date|date:'Y-m-d'}}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Maximum Enrollments</label>
+                            <input type="number" class="form-control" name="maximum_enrollments" value="{{course.maximum_enrollments}}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Prerequisite Courses</label>
+                            <input type="text" class="form-control" name="prerequisite_courses" value="{{course.prerequisite_courses}}" placeholder="Comma separated course codes">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">User Roles Allowed *</label>
+                        <select class="form-select" name="user_roles_allowed" required>
+                            <option value="">Select Role</option>
+                            <option value="student" {% if course.user_roles_allowed == 'student' %}selected{% endif %}>Student</option>
+                            <option value="employee" {% if course.user_roles_allowed == 'employee' %}selected{% endif %}>Employee</option>
+                            <option value="partner" {% if course.user_roles_allowed == 'partner' %}selected{% endif %}>Partner</option>
+                        </select>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Pricing</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Course Price</label>
+<!--                            <input type="number" step="0.01" class="form-control" name="course_price" value="{{course.course_price}}">-->
+                            <select name="sub_category_price" id="edit_sub_category_price1_{{course.id}}" class="form-control">
+                                <option value="">Select Course Price</option>
+                                {% for price in sub_categories_prices %}<option value="{{price.id}}" data-category="{{price.category_title.id}}" {% if course.sub_category_price.id == price.id %}selected{% endif %}>
+                                {{price.category_title.course_title}} - ₹{{price.course_price}}
+                            </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Discount Type</label>
+                            <select class="form-select" name="discount_type">
+                                <option value="">None</option>
+                                <option value="flat" {% if course.discount_type == 'flat' %}selected{% endif %}>Flat</option>
+                                <option value="percentage" {% if course.discount_type == 'percentage' %}selected{% endif %}>Percentage</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Discount Value</label>
+                            <input type="number" step="0.01" class="form-control" name="discount_value" value="{{course.discount_value}}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Tax Applicable</label>
+                        <select class="form-select" name="tax_applicable">
+                            <option value="False" {% if not course.tax_applicable %}selected{% endif %}>No</option>
+                            <option value="True" {% if course.tax_applicable %}selected{% endif %}>Yes</option>
+                        </select>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mt-4">Certification</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Certificate Available</label>
+                            <select class="form-select" name="certificate_available">
+                                <option value="False" {% if not course.certificate_available %}selected{% endif %}>No</option>
+                                <option value="True" {% if course.certificate_available %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Min Completion %</label>
+                            <input type="number" step="0.01" class="form-control" name="minimum_completion_percentage" value="{{course.minimum_completion_percentage}}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Certificate Template</label>
+                        <input type="file" class="form-control" name="certificate_template" accept=".pdf,.doc,.docx">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Course Image</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                        {% if course.image %}
+                        <div class="mt-2 p-2 border bg-light">
+                            <p class="mb-2 fw-bold">Current Image:</p>
+                            <img src="{{course.image.url}}" class="img-thumbnail" style="max-width:200px;">
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center border-top pt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE CHANGES</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE MODAL {{course.id}} (unchanged) -->
+<div class="modal fade" id="deleteModal{{course.id}}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">DELETE COURSE</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Are you sure you want to permanently delete this course?
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body d-flex gap-3">
+                        <img src="{{course.image.url}}" style="width:80px; height:80px; object-fit:cover;" class="border" onerror="this.src='/static/default-course.jpg'">
+                        <div>
+                            <h6 class="fw-bold mb-2">{{course.course_title}}</h6>
+                            <p class="mb-1 text-muted">{{course.category_course}}</p>
+                            <p class="mb-0 text-muted">{{course.course_code}}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="/courseDelete/{{course.id}}/">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger px-4">DELETE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<script>
+
+// CATEGORY → SUB CATEGORY FILTER
+function filterSubCategories(categoryId, targetSelectId) {
+
+    const targetSelect = document.getElementById(targetSelectId);
+    if (!targetSelect) return;
+
+    const options = targetSelect.querySelectorAll('option');
+
+    options.forEach(opt => {
+        if (opt.value === "") {
+            opt.style.display = "block";
+        } else {
+            opt.style.display = "none";
+        }
+    });
+
+    if (categoryId) {
+        options.forEach(opt => {
+            if (opt.dataset.category == categoryId) {
+                opt.style.display = "block";
+            }
+        });
+    } else {
+        options.forEach(opt => opt.style.display = "block");
+    }
+}
+
+
+// COURSE TITLE → PRICE FILTER
+function filterSubCategories1(categoryId, targetSelectId) {
+
+    const targetSelect = document.getElementById(targetSelectId);
+    if (!targetSelect) return;
+
+    const options = targetSelect.querySelectorAll('option');
+
+    options.forEach(opt => {
+        if (opt.value === "") {
+            opt.style.display = "block";
+        } else {
+            opt.style.display = "none";
+        }
+    });
+
+    if (categoryId) {
+        options.forEach(opt => {
+            if (opt.dataset.category == categoryId) {
+                opt.style.display = "block";
+            }
+        });
+    } else {
+        options.forEach(opt => opt.style.display = "block");
+    }
+}
+
+
+
+// INITIALIZE FILTERS WHEN PAGE LOADS
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ADD MODAL → CATEGORY FILTER
+    const addCategory = document.getElementById("add_category_course");
+    if (addCategory) {
+        filterSubCategories(addCategory.value, "add_sub_category");
+    }
+
+    // ADD MODAL → COURSE TITLE FILTER
+    const addCategory1 = document.getElementById("add_category1");
+    if (addCategory1) {
+        filterSubCategories1(addCategory1.value, "add_sub_category_price1");
+    }
+
+
+    // EDIT MODALS
+    {% for course in courses %}
+
+    const editCategoryCourse{{course.id}} =
+        document.getElementById("edit_category_course_{{course.id}}");
+
+    if (editCategoryCourse{{course.id}}) {
+        filterSubCategories(
+            editCategoryCourse{{course.id}}.value,
+            "edit_sub_category_course_{{course.id}}"
+        );
+    }
+
+
+    const editCategoryTitle{{course.id}} =
+        document.getElementById("edit_category1_{{course.id}}");
+
+    if (editCategoryTitle{{course.id}}) {
+        filterSubCategories1(
+            editCategoryTitle{{course.id}}.value,
+            "edit_sub_category_price1_{{course.id}}"
+        );
+    }
+
+    {% endfor %}
+
+});
+
+</script>
+{% endblock %}

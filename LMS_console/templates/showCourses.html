@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <div class="container">
+    <div class="mb-3">
+            <a href="{% url 'course_list' %}" class="btn btn-primary">VIEW COURSE LIST</a>
+        </div>
+    {% if courses %} {# products means key name #}
+    <div class="row">
+        {% for course in courses %}
+        <div class="col-md-3">
+        <br>
+    <div class="card" style="width: 18rem;height:30rem;">
+<!--{#  <img src="{{ course.image.url }}" class="card-img-top" alt="...">#}-->
+        <a href="{% url 'course_detail' course.id %}">
+            <img src="{{ course.image.url }}" class="card-img-top" alt="{{ course.category_course_title.course_title }}">
+        </a>
+  <div class="card-body">
+    <h5 class="card-title">{{ course.category_course_title.course_title }}</h5>
+      <h4 class="card-subtitle">{{ course.sub_category_course.course_sub_category }}</h4>
+      <p class="card-text">{{ course.course_detailed_description }}</p>
+    <p class="card-text">{{ course.course_type }}</p>
+{#    <a href="#" class="btn btn-primary">Go somewhere</a>#}
+      <a href="{% url 'course_detail' course.id %}" class="btn btn-primary">
+    Go somewhere
+</a>
+  </div>
+</div>
+          </div>
+    {% endfor %}
+    </div>
+        {% else %}
+        <p style="color: red">....No courses Found......</p>
+{% endif %}
+    </div>
+
+<!-- ✅ PAGINATION -->
+<nav aria-label="Page navigation">
+    <div class="d-flex justify-content-center mt-4">
+
+        {% if courses.has_other_pages %}
+        <ul class="pagination">
+
+            <!-- PREVIOUS -->
+            {% if courses.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ courses.previous_page_number }}">Previous</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+            {% endif %}
+
+            <!-- PAGE NUMBERS -->
+            {% for i in courses.paginator.page_range %}
+                {% if courses.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            <!-- NEXT -->
+            {% if courses.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ courses.next_page_number }}">Next</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next</span>
+                </li>
+            {% endif %}
+
+        </ul>
+        {% endif %}
+
+    </div>
+</nav>
+
+{% endblock %}
